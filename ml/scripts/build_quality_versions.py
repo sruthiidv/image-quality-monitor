@@ -19,14 +19,12 @@ def main() -> None:
     args = parser.parse_args()
     source_rows = read_rows(args.originals)
     if not source_rows:
-        raise SystemExit("Create and review the original split manifest first.")
+        raise SystemExit("Create the DIV2K original split manifest first.")
     rows = []
     # Transform parameters depend on ID and version, not pixels. A tiny placeholder
     # obtains the exact labels and parameters without materializing full images.
     placeholder = Image.new("RGB", (8, 8), "gray")
     for original in source_rows:
-        if original["split"] == "excluded":
-            continue
         for version in VERSIONS:
             _, labels, parameters = make_version(placeholder, original["original_id"], version)
             rows.append({"original_id": original["original_id"], "split": original["split"],

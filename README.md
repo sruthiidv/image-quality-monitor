@@ -25,12 +25,9 @@ On macOS/Linux, use `.venv/bin/python`. The backend dependency file pins the sam
 
 ## Training and final testing
 
-Read [the model workflow](ml/README.md) and [data/model specification](spec/04-data-and-model.md). Manually screen **all 900 DIV2K originals** before the split. Remove originals already blurry, noisy, or badly exposed. The fixed-seed split targets about 700 train, 100 validation, 100 test, adjusted after exclusions. Every derived image and patch inherits its original's split.
+Read [the model workflow](ml/README.md) and [data/model specification](spec/04-data-and-model.md). Use **all 900 DIV2K HR originals**, with no screening or exclusions. The fixed-seed split assigns exactly 700 train, 100 validation, and 100 test originals before damage generation. Every derived image and patch inherits its original's split. Some originals may already have quality problems, so labels on their clean versions may be noisy; report this limitation.
 
 ```powershell
-.\.venv\Scripts\python.exe ml/scripts/inspect_div2k.py
-.\.venv\Scripts\python.exe ml/scripts/make_audit_gallery.py
-# Complete all decisions in ml/manifests/quality_audit.csv.
 .\.venv\Scripts\python.exe ml/scripts/build_manifest.py
 .\.venv\Scripts\python.exe ml/scripts/review_strengths.py
 # Review mild damage and set validated cutoffs in ml/configs/quality-model.json.

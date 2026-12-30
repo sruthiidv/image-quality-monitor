@@ -51,8 +51,8 @@ def main() -> None:
     rows = read_rows(args.manifest)
     version_rows = read_rows(args.versions)
     if not rows or not any(row["split"] == "train" for row in rows) or not any(row["split"] == "validation" for row in rows):
-        raise SystemExit("Manifest needs screened train and validation originals.")
-    expected_versions = 8 * sum(row["split"] != "excluded" for row in rows)
+        raise SystemExit("Manifest needs DIV2K train and validation originals.")
+    expected_versions = 8 * len(rows)
     if len(version_rows) != expected_versions:
         raise SystemExit("Synthetic version manifest is missing or incomplete.")
     cfg = config()
@@ -105,8 +105,8 @@ def main() -> None:
         "training_utc": datetime.now(timezone.utc).isoformat(),
         "package_versions": {"python": platform.python_version(), "numpy": np.__version__, "scikit_learn": sklearn.__version__},
         "training_cases": train_cases, "training_patches": int(len(x_train)),
-        "dataset": "DIV2K 800 train + 100 validation public HR releases; screened and resplit by original ID",
-        "limitation": "Quality damage is synthetic; phone-photo generalization must be measured separately.",
+        "dataset": "All 900 DIV2K public HR originals (800 train release + 100 validation release), resplit by original ID without screening",
+        "limitation": "Quality damage is synthetic; some original photos may already have quality problems, so clean labels can be noisy. Phone-photo generalization must be measured separately.",
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"estimators": estimators, "metadata": metadata}, args.output)

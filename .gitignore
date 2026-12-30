@@ -10,7 +10,6 @@ ml/data/
 ml/artifacts/
 ml/manifests/phone_labels.csv
 ml/reports/strength_review/
-ml/reports/div2k_audit.html
 backend/app/ml/artifacts/
 *.sqlite3
 *.db

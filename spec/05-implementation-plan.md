@@ -9,11 +9,10 @@ The deliverable is a local React UI, FastAPI backend, SQLite history, five-outpu
 3. Obtain MVTec AD bottle, leather, and tile from the [official MVTec page](https://www.mvtec.com/research-teaching/datasets/mvtec-ad/). Only their `test` folders are used, exclusively for final testing. Collect 30-50 consented phone photos and hand-label five quality issues and visible defect for a separate final test. Keep data and private label paths outside Git.
 4. Run `prepare_resnet18_weights.py` while online. It downloads official torchvision `ResNet18_Weights.IMAGENET1K_V1` weights from `download.pytorch.org` and verifies the SHA-256 prefix. Bundle the verified file with the classifier artifact for offline inference.
 
-## 2. Screening and split
+## 2. Original-photo split
 
-1. Run `inspect_div2k.py` and `make_audit_gallery.py`. Visually review **every** original for pre-existing blur, noise, and bad exposure. Mark `keep` or `exclude`, reason, and reviewer in the audit sheet. Resolve all undecided rows.
-2. Run `build_manifest.py` with fixed seed `20261230`. Split **by original photo before generating damage**. Aim for 700 train, 100 validation, 100 test, adjusting proportions after exclusions. Preserve the manifest and verify no original ID crosses splits.
-3. Review strength examples with `review_strengths.py`, choose a DIV2K-validation-supported mild cutoff, and freeze the recipe config before final testing.
+1. Run `build_manifest.py` with fixed seed `20261230`. Verify all 900 public HR originals are present and split **by original photo before generating damage**: exactly 700 train, 100 validation, and 100 test. Preserve the manifest and verify no original ID crosses splits. There is no screening or exclusion; report the risk of pre-existing quality problems in clean-labelled images.
+2. Review strength examples with `review_strengths.py`, choose a DIV2K-validation-supported mild cutoff, and freeze the recipe config before final testing.
 
 ## 3. Quality model
 
@@ -36,4 +35,4 @@ The deliverable is a local React UI, FastAPI backend, SQLite history, five-outpu
 
 ## Current execution boundary
 
-Implementation and automated tests can be completed without the images. Actual model training, threshold selection, and measured DIV2K/MVTec/phone evaluation require the full screened DIV2K pool and the separately labelled phone set. Do not claim accuracy before those reports exist.
+Implementation and automated tests can be completed without the images. Actual model training, threshold selection, and measured DIV2K/MVTec/phone evaluation require all 900 DIV2K HR originals and the separately labelled phone set. Do not claim accuracy before those reports exist.

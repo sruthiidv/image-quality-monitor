@@ -13,7 +13,7 @@ Accept any valid JPEG, PNG, or WebP image and return a saved quality assessment 
 | FR-03 | Defect assessment | Run the frozen-ResNet-18-feature patch classifier on **every** valid upload. Return `detected` or `not_detected`, confidence score, and heatmap. Scan the whole image. |
 | FR-04 | History | Persist completed analyses and retrieve paginated recent results and detail by ID. |
 | FR-05 | Failure handling | Return structured errors for invalid uploads or missing/failed models; do not save a fabricated result. Readiness fails if either required model is unavailable. |
-| FR-06 | Reproducibility | Document dataset boundaries, screening, splits, recipes, pretrained weights, model training, thresholds, test metrics, credits, and limitations. |
+| FR-06 | Reproducibility | Document dataset boundaries, splits, recipes, pretrained weights, model training, thresholds, test metrics, credits, and limitations. |
 
 ## Score and labels
 
@@ -21,7 +21,7 @@ The quality Random Forest produces five independent image-level scores. Apply va
 
 ## Data and evaluation
 
-Both models train and validate **only on screened DIV2K**. Pool its 900 public HR originals, remove pre-damaged sources, and split by original with a fixed seed before generating synthetic quality damage and visible, masked defects. Aim for about 700/100/100 train/validation/test. Quality uses eight generated versions per original; severe degradation includes heavy compression and missing/scrambled rectangular blocks. Defect training uses five synthetic families and clean or quality-damaged negative patches.
+Both models train and validate **only on DIV2K**. Use all 900 public HR originals without screening or exclusions and split by original with a fixed seed before generating synthetic quality damage and visible, masked defects: exactly 700/100/100 train/validation/test. Quality uses eight generated versions per original; severe degradation includes heavy compression and missing/scrambled rectangular blocks. Defect training uses five synthetic families and clean or quality-damaged negative patches. Pre-existing quality problems in some originals may make clean labels noisy; disclose this limitation.
 
 MVTec AD bottle, leather, and tile **test** images and 30-50 hand-labelled phone photos are final external tests only; they never set model weights or thresholds. Report quality precision/recall/F1/confusion counts per issue; defect ROC-AUC, precision/recall/F1/confusion counts overall and by MVTec category; separate phone results and failure cases. State that quality and defect supervision are synthetic. Do not commit dataset images, phone photos, or model artifacts. See [data/model details](04-data-and-model.md).
 

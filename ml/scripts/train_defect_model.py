@@ -1,4 +1,4 @@
-"""Train a small patch classifier on screened DIV2K training originals only."""
+"""Train a small patch classifier on DIV2K training originals only."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def negative_version(image: Image.Image, version: str, seed: int) -> Image.Image
 def load_split(manifest: Path, split: str) -> list[dict[str, str]]:
     rows = [row for row in read_rows(manifest) if row["split"] == split]
     if not rows:
-        raise ValueError(f"No screened DIV2K {split} originals in {manifest}")
+        raise ValueError(f"No DIV2K {split} originals in {manifest}")
     return rows
 
 

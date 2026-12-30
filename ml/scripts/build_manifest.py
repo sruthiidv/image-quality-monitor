@@ -1,40 +1,50 @@
-"""Split audited DIV2K originals before generating any derived version."""
+"""Split all 900 public DIV2K HR originals before generating damage."""
+
+from __future__ import annotations
 
 import argparse
-import random
 from pathlib import Path
+import random
 
-from common import ROOT, config, read_rows, write_rows
+from common import ROOT, config, write_rows
+
+
+def source_rows(data: Path) -> list[dict[str, str]]:
+    rows = []
+    for folder, release in (("DIV2K_train_HR", "train"), ("DIV2K_valid_HR", "validation")):
+        paths = sorted((data / folder).glob("*.png"))
+        expected = 800 if release == "train" else 100
+        if len(paths) != expected:
+            raise ValueError(f"Expected {expected} {release} HR PNGs in {data / folder}, found {len(paths)}")
+        for path in paths:
+            rows.append({"original_id": path.stem, "path": path.relative_to(data).as_posix(),
+                         "release_partition": release})
+    ids = [row["original_id"] for row in rows]
+    if set(ids) != {f"{number:04d}" for number in range(1, 901)} or len(ids) != 900:
+        raise ValueError("DIV2K public HR originals must contain unique IDs 0001 through 0900")
+    return rows
+
+
+def assign_splits(rows: list[dict[str, str]], seed: int, targets: dict[str, int]) -> list[dict[str, str]]:
+    if len(rows) != 900 or sum(targets.values()) != 900:
+        raise ValueError("Expected 900 originals and split targets totaling 900")
+    ordered = [row.copy() for row in rows]
+    random.Random(seed).shuffle(ordered)
+    for index, row in enumerate(ordered):
+        row["split"] = ("train" if index < targets["train"] else
+                        "validation" if index < targets["train"] + targets["validation"] else "test")
+    return sorted(ordered, key=lambda row: row["original_id"])
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--audit", type=Path, default=ROOT / "ml/manifests/quality_audit.csv")
+    parser.add_argument("--data", type=Path, default=ROOT / "ml/data/div2k")
     parser.add_argument("--output", type=Path, default=ROOT / "ml/manifests/quality_originals.csv")
     args = parser.parse_args()
-    rows = read_rows(args.audit)
-    if not rows:
-        raise SystemExit("Audit sheet is empty.")
-    undecided = [row["original_id"] for row in rows if row["decision"] not in {"keep", "exclude"}]
-    if undecided:
-        raise SystemExit(f"Review all originals before splitting. Undecided: {undecided[:10]}")
-    kept = [row for row in rows if row["decision"] == "keep"]
-    if len(kept) < 30:
-        raise SystemExit("Too few screened originals for a meaningful train/validation/test split.")
     cfg = config()
-    random.Random(cfg["seed"]).shuffle(kept)
-    targets = cfg["target_split_counts"]
-    total_target = sum(targets.values())
-    n_train = round(len(kept) * targets["train"] / total_target)
-    n_val = round(len(kept) * targets["validation"] / total_target)
-    for index, row in enumerate(kept):
-        row["split"] = "train" if index < n_train else "validation" if index < n_train + n_val else "test"
-    for row in rows:
-        if row["decision"] == "exclude":
-            row["split"] = "excluded"
-    rows.sort(key=lambda row: row["original_id"])
-    write_rows(args.output, rows, list(rows[0]))
-    print({split: sum(row["split"] == split for row in rows) for split in ("train", "validation", "test", "excluded")})
+    rows = assign_splits(source_rows(args.data), cfg["seed"], cfg["target_split_counts"])
+    write_rows(args.output, rows, ["original_id", "path", "release_partition", "split"])
+    print({split: sum(row["split"] == split for row in rows) for split in ("train", "validation", "test")})
 
 
 if __name__ == "__main__":

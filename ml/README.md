@@ -1,13 +1,10 @@
 # Model workflow
 
-Both models train and validate on the 900 public DIV2K HR originals (800 train release plus 100 validation release). Manually screen all originals, then split retained **photos** with seed `20261230` before synthetic damage, targeting about 700/100/100 train/validation/test. [Data/model spec](../spec/04-data-and-model.md) explains labels, patches, evaluation, and licenses.
+Both models train and validate on **all 900** public DIV2K HR originals (800 train release plus 100 validation release). There is no source screening or exclusion. Split by original photo with seed `20261230` before synthetic damage: exactly 700/100/100 train/validation/test. Some originals may already have quality problems, causing noisy clean labels; report this limitation. [Data/model spec](../spec/04-data-and-model.md) explains labels, patches, evaluation, and licenses.
 
 Run from the repository root with backend dependencies installed:
 
 ```text
-python ml/scripts/inspect_div2k.py
-python ml/scripts/make_audit_gallery.py
-# Fill keep/exclude, reason, reviewer for every row in ml/manifests/quality_audit.csv.
 python ml/scripts/build_manifest.py
 python ml/scripts/review_strengths.py
 # Review mild levels and set the cutoffs in ml/configs/quality-model.json.
