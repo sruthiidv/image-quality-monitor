@@ -31,7 +31,7 @@ image-quality-monitor/
 │   │   ├── ml/
 │   │   │   ├── features.py         # Shared train/inference feature extractor
 │   │   │   ├── quality_model.py    # Model loading and prediction adapter
-│   │   │   ├── defect_model.py     # Separate scoped detector adapter
+│   │   │   ├── defect_model.py     # Separate defect detector adapter
 │   │   │   └── artifacts/          # Local artifacts; ignored by Git
 │   │   ├── db/
 │   │   │   ├── database.py

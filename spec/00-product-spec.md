@@ -16,7 +16,7 @@ Image Quality Monitor accepts one image at a time, estimates its visual quality,
 - Return an overall score, quality label, and issue list in a stable JSON format.
 - Persist analyses and let a user review recent results.
 - Use KADID-10k as the primary labelled source for the quality model, with source-aware evaluation.
-- Train, evaluate, and deploy a separate narrowly scoped visual-defect detector using its own suitable labelled dataset.
+- Train, evaluate, and deploy a separate visual-defect detector using suitable labelled data; run it on every valid uploaded image and state the limits of its evaluation domain.
 - Provide reproducible setup, training, API, and deployment instructions.
 
 ## 3. Non-goals
@@ -51,14 +51,14 @@ The primary user is an assessment reviewer or applicant demonstrating the projec
 | FR-07 | Show upload, analysis, result, history, loading, and error states | Must | User can complete the main flow in the browser without using the API manually. |
 | FR-08 | Expose service health | Must | Health endpoint reports service and model readiness. |
 | FR-09 | Explain predictions with image statistics | Must | Result shows measurements such as brightness and sharpness alongside model outputs. |
-| FR-10 | Detect one scoped visual defect/anomaly type | Must | Separate detector is trained, evaluated on held-out suitable labelled defect data, and runs in the submitted app. Its scope, metrics, failure cases, and limits are visible in docs and UI. |
+| FR-10 | Detect potential visual defects | Must | A separate detector is trained or fitted, evaluated on held-out labelled defect data, and runs for every successful upload. Per-category metrics, failure cases, and domain limits are visible in docs and UI. |
 | FR-11 | Show Grad-CAM or a localized defect heatmap | Could | Only implement if the defect model supports meaningful localization; not required for the classical ML quality model. |
 
 ## 6. Quality labels and score contract
 
-- `ACCEPTABLE`: no issue probability crosses its validation-selected threshold and score is at or above the configured acceptable boundary.
-- `DEGRADED`: one or more quality issues cross threshold, without a high-severity scoped defect.
-- `POTENTIALLY_DEFECTIVE`: the separate defect detector flags an anomaly above its documented threshold.
+- `ACCEPTABLE`: no issue probability crosses its validation-selected threshold, no defect is detected, and score is at or above the configured acceptable boundary.
+- `DEGRADED`: one or more quality issues cross threshold, without a detected visual defect.
+- `POTENTIALLY_DEFECTIVE`: the separate defect detector flags an anomaly above its documented threshold. This is a potential finding, especially for images outside the evaluated domain.
 
 The score is a product-level 0–100 summary, not a standardized scientific measurement. Compute it from issue probabilities and severity penalties, clamp it to `[0, 100]`, and document the weights and thresholds in the model card. Select issue thresholds using validation data rather than assuming 0.5 is optimal. Do not treat a model probability as calibrated probability unless calibration has been measured.
 
@@ -77,8 +77,8 @@ The score is a product-level 0–100 summary, not a standardized scientific meas
 - KADID has 81 pristine source images; all variants from one source must remain in one data split.
 - Single-distortion labels do not fully represent real images containing multiple simultaneous issues. Combined synthetic training examples may be added, but their results must be reported separately.
 - Darkening/brightening are proxies for under/overexposure, not proof of camera exposure error.
-- Defect detection is valid only for the explicitly chosen object/category and defect scope.
+- Defect predictions run for any valid image, but measured reliability is limited to the evaluated data domains; the UI and reports must state this clearly.
 
 ## 9. Definition of done
 
-The project is ready to submit when the required app flow works locally; the quality model is trained and evaluated on a held-out source-aware split; the scoped defect detector is trained or fitted, evaluated on held-out labelled defect data, and available in the submitted app; saved analyses can be retrieved; setup and API instructions are complete; sample images and results cover quality issues and the supported defect; and limitations, dataset attribution, defect scope, and separate metrics for both tasks are stated clearly.
+The project is ready to submit when the required app flow works locally; the quality model is trained and evaluated on a held-out source-aware split; the defect detector is trained or fitted, evaluated on held-out labelled defect data with pooled and per-category results, and runs on every valid upload; saved analyses can be retrieved; setup and API instructions are complete; sample images and results cover quality issues and defects; and limitations, dataset attribution, evaluation domain, and separate metrics for both tasks are stated clearly.

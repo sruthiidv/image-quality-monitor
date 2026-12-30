@@ -36,7 +36,7 @@ The response is intentionally close to the assessment’s sample. The additional
 - `quality_score`: integer or one-decimal number in `[0, 100]`.
 - `quality_label`: `ACCEPTABLE`, `DEGRADED`, or `POTENTIALLY_DEFECTIVE`.
 - `issues`: zero or more quality issues. `type` is `blur`, `noise`, `underexposure`, or `overexposure`; `severity` is `low`, `medium`, or `high`; `confidence` is in `[0,1]`.
-- `defect.status`: `detected`, `not_detected`, or `not_evaluated`. The submitted app must have a trained or fitted, held-out-evaluated scoped detector available. Use `not_evaluated` only when a particular image cannot be assessed within its documented scope; never use it as a substitute for an unavailable required model. `defect.confidence` is a model score unless calibration is demonstrated.
+- `defect.status`: `detected` or `not_detected` for every successful analysis. The required detector runs on every valid uploaded image. If it cannot run, return an error and do not save a completed analysis. `defect.confidence` is a model score unless calibration is demonstrated; its reliability on images unlike the evaluation data is unknown.
 - `image_stats`: finite JSON numbers only; omit unavailable metrics rather than returning NaN/Infinity.
 
 ## `GET /api/v1/analyses`
@@ -61,10 +61,10 @@ Returns the same detail schema as `POST`; return `404` when the UUID is not pres
 ## `GET /api/v1/health`
 
 ```json
-{"status": "ok", "model_ready": true, "model_version": "quality-rf-1", "defect_model_ready": true, "defect_model_version": "scoped-defect-1", "database_ready": true}
+{"status": "ok", "model_ready": true, "model_version": "quality-rf-1", "defect_model_ready": true, "defect_model_version": "defect-1", "database_ready": true}
 ```
 
-Return `503 Service Unavailable` if either required model or database initialization failed. Do not report ready if quality or scoped defect inference cannot run.
+Return `503 Service Unavailable` if either required model or database initialization failed. Do not report ready if quality or defect inference cannot run.
 
 ## Error schema
 

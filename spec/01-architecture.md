@@ -9,7 +9,7 @@
 | Quality model | scikit-learn multi-output Random Forest on engineered features | The assessment accepts classical ML; this avoids training a large network while keeping a learned decision component that is easy to inspect. |
 | Image processing | OpenCV + NumPy | Decode and consistently process images and calculate interpretable quality features. |
 | Database | SQLite | No separate server is required for the assessment MVP; a repository layer can later support PostgreSQL. |
-| Defect model | Separate narrow anomaly detector behind an interface | KADID does not contain product-defect labels; separate data/model prevents misleadingly mixing tasks. |
+| Defect model | Separate visual-anomaly detector behind an interface | KADID does not contain product-defect labels; separate data/model prevents misleadingly mixing tasks. |
 | Packaging | Docker Compose | Makes frontend/backend/model setup reproducible on another machine. |
 
 ## 2. System context
@@ -19,14 +19,14 @@ flowchart LR
   User --> Web[React web app]
   Web --> API[FastAPI service]
   API --> Quality[Quality inference]
-  API --> Defect[Scoped defect inference]
+  API --> Defect[Defect inference]
   Quality --> Features[OpenCV feature extraction]
   Quality --> Model[Random Forest artifact]
   Defect --> DefectArtifact[Separate defect artifact]
   API --> DB[(SQLite)]
 ```
 
-The defect component is required in the submitted application. During development, or when a particular image cannot be assessed within the detector's documented scope, the API returns `not_evaluated` rather than implying a negative result. An unavailable required detector must make service readiness fail.
+The defect component is required in the submitted application and runs on every valid uploaded image without a category selection. If it cannot run, the API returns a structured error and does not save a completed analysis. An unavailable required detector makes service readiness fail. Evaluation on industrial images does not establish accuracy on arbitrary photos.
 
 ## 3. Runtime request flow
 
@@ -35,7 +35,7 @@ The defect component is required in the submitted application. During developmen
 3. API normalizes color and dimensions for feature extraction; preserve original aspect ratio for global features. Do not silently crop away potentially relevant content.
 4. Feature extractor computes the same named features and order used in training.
 5. Quality model returns per-issue scores. Threshold and severity policy converts scores to detected issues.
-6. Required scoped defect adapter runs independently for images within its documented scope.
+6. Required defect adapter runs independently for every valid image.
 7. Score builder combines supported quality issues and defect result under documented rules.
 8. Repository stores result JSON plus searchable columns and timestamp.
 9. API responds with the persisted result. Frontend renders it and refreshes history.
@@ -68,7 +68,7 @@ Implement one deterministic feature extractor shared by training and inference. 
 | Image noise | High-pass residual and local-variance features plus learned noise prediction. | KADID noise families. |
 | Image corruption | Validate type/size and attempt decode. Return a structured 4xx error for unreadable/corrupt files; do not return a fabricated quality result. | Backend validation, before features/model. |
 | Severe degradation | Report high severity when validated issue severity or the documented overall score crosses its severe boundary. | Derived from quality model outputs and score policy; include in evaluation/failure discussion. |
-| Potential visual defect | Run one separate, narrowly scoped defect/anomaly detector trained or fitted and evaluated on suitable held-out labelled data; report `not_evaluated` only when an image cannot be assessed within its documented scope. | Separate from KADID and the four-output quality model. |
+| Potential visual defect | Run one separate defect/anomaly detector for every valid image, trained or fitted and evaluated on suitable held-out labelled data. | Separate from KADID and the four-output quality model; report domain limits. |
 
 Features must be tested for numerical stability on small, flat, grayscale, and very large images. Use explicit resize limits for cost control and consistent feature computations; record the policy in training metadata.
 
@@ -80,9 +80,9 @@ Features must be tested for numerical stability on small, flat, grayscale, and v
 - Store feature names, class names, threshold values, library versions, split manifest, training timestamp, and model version alongside the serialized model.
 - At inference, fail readiness if model feature schema/version does not match the application.
 
-### 4.4 Required scoped defect detector
+### 4.4 Required defect detector
 
-Keep defect inference behind `DefectDetector.predict(image)`. Choose one fixed MVTec AD category and a specific anomaly scope (for example, scratches on screws), subject to the dataset terms and actual labels. Train or fit a separate detector using only permitted training data, select its decision threshold without using the final test set, and evaluate it on held-out labelled normal and defective examples. Report per-class support, confusion counts, precision, recall, F1, and representative false positives and false negatives; add ROC-AUC or an anomaly metric when appropriate. Document the category, split, threshold, model version, and limits separately from the quality model. Do not train it from KADID. Return `detected`, `not_detected`, or `not_evaluated`, plus score and model metadata. A heatmap is optional and should only be shown if the chosen method yields meaningful localization.
+Keep defect inference behind `DefectDetector.predict(image)`. Train or fit a shared detector across multiple MVTec AD categories, subject to dataset terms and a data/compute audit. Select its decision threshold without using the final test set, and evaluate it on held-out labelled normal and defective examples. Report pooled and per-category support, confusion counts, precision, recall, F1, and representative false positives and false negatives; add ROC-AUC or an anomaly metric when appropriate. Document the categories, split, threshold, model version, and limits separately from the quality model. An independently labelled external-domain evaluation would further test behavior on other images. Do not train it from KADID. Return `detected` or `not_detected` plus score and model metadata for every successful analysis. A heatmap is optional and should only be shown if the chosen method yields meaningful localization.
 
 ### 4.5 Dataset protocol
 
@@ -95,7 +95,7 @@ Keep defect inference behind `DefectDetector.predict(image)`. Choose one fixed M
 
 ## 5. Quality score policy
 
-The API output score is computed from issue confidence and severity penalties, then clamped to `[0, 100]`. Store the individual issue outputs so the overall score is not an opaque result. Keep threshold/weight configuration versioned. A detected scoped defect may lower the score and change the label to `POTENTIALLY_DEFECTIVE`; document exactly how. The score must not be described as calibrated or standardized.
+The API output score is computed from issue confidence and severity penalties, then clamped to `[0, 100]`. Store the individual issue outputs so the overall score is not an opaque result. Keep threshold/weight configuration versioned. A detected defect may lower the score and change the label to `POTENTIALLY_DEFECTIVE`; document exactly how. The score must not be described as calibrated or standardized.
 
 ## 6. Persistence model
 
@@ -113,14 +113,14 @@ SQLite table `analyses`:
 | `issues_json` | TEXT | Ordered issue entries. |
 | `image_stats_json` | TEXT | Small set of explainable measurements. |
 | `model_version` | TEXT | Quality model version. |
-| `defect_status` | TEXT | `detected`, `not_detected`, `not_evaluated`. |
+| `defect_status` | TEXT | `detected` or `not_detected` for completed analyses. |
 | `defect_score` | REAL nullable | Separate detector output if available. |
 
 Avoid persisting raw image content in the MVP. Add pagination to history even if the initial UI shows only a small recent page.
 
 ## 7. Deployment topology
 
-Docker Compose starts the API and frontend. The API mounts a persistent local volume for SQLite and read-only paths for both required model artifacts. The frontend calls the API using a configurable base URL. The API loads both model artifacts once at startup; `/health` reports readiness only when quality and scoped defect inference can run. Local deployment is sufficient; cloud deployment is optional.
+Docker Compose starts the API and frontend. The API mounts a persistent local volume for SQLite and read-only paths for both required model artifacts. The frontend calls the API using a configurable base URL. The API loads both model artifacts once at startup; `/health` reports readiness only when quality and defect inference can run. Local deployment is sufficient; cloud deployment is optional.
 
 ## 8. Security and reliability basics
 

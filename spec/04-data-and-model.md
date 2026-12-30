@@ -31,7 +31,7 @@ Rules for additional synthetic data:
 
 ### 2.3 Separate defect dataset
 
-KADID does not contain object-defect ground truth. For the required defect detector, choose one object category and one named defect family from a suitable labelled source such as MVTec AD, after checking data access and license terms. Example scope: surface scratches on one fixed object category. Keep that data, model, thresholds, and metrics separate from the KADID quality task. The submitted application must include a working trained or fitted detector and its held-out evaluation.
+KADID does not contain object-defect ground truth. For the required defect detector, use suitable labelled data such as multiple MVTec AD categories after checking data access and license terms. Keep that data, model, thresholds, and metrics separate from the KADID quality task. The submitted application must include a working trained or fitted detector that runs on every valid uploaded image and has a held-out evaluation. Report per-category metrics and make clear that industrial-data performance does not establish performance on arbitrary photos.
 
 ## 3. Label schema
 
@@ -128,19 +128,19 @@ For each issue, model emits a score in `[0,1]`. Apply its versioned threshold; f
 
 Calculate `quality_score` from a documented weighted penalty based on detected issue scores/severity and clamp to `[0,100]`. The score is an application summary, not a standard IQA measurement. Return the model version and a compact subset of explanatory image statistics. A defect result is attached independently and must not be represented as a KADID prediction.
 
-## 9. Required scoped defect model and evaluation
+## 9. Required defect model and evaluation
 
 ```text
 DefectDetector.predict(image) ->
-  status: detected | not_detected | not_evaluated
+  status: detected | not_detected
   defect_type: optional string
   score: optional float in [0, 1]
   localization: optional heatmap/reference
 ```
 
-Choose and record a defect dataset split that keeps related examples from leaking across training, validation, and test. Train or fit the detector using permitted training data, choose its threshold on validation data, and evaluate once on held-out labelled normal and defective examples. Report per-class support, TP/FP/FN/TN, precision, recall, F1, and representative false positives and false negatives; report ROC-AUC or another suitable anomaly metric when applicable. Record the exact category, named defect scope, split, preprocessing, threshold, model version, and limitations in a separate model card or report. Do not count KADID quality metrics as defect metrics.
+Choose and record a defect dataset split that keeps related examples from leaking across training, validation, and test. Train or fit one shared detector using permitted training data from multiple categories, choose its threshold on validation data, and evaluate once on held-out labelled normal and defective examples. Report pooled and per-category support, TP/FP/FN/TN, precision, recall, F1, and representative false positives and false negatives; report ROC-AUC or another suitable anomaly metric when applicable. Record the categories, split, preprocessing, threshold, model version, and limitations in a separate model card or report. An independently labelled external-domain evaluation can test transfer to other images, but must be reported separately. Do not count KADID quality metrics as defect metrics.
 
-The selected category, train/test protocol, labels, model type, and failure cases belong in the README/model card. Keep `not_evaluated` distinct from `not_detected`; it is for an image outside the documented assessment scope, not a substitute for an unavailable required model. The submitted service must report unready when the required defect model cannot run. Grad-CAM is not applicable to the Random Forest quality model; use feature importance for that model. A heatmap can be added to the separate defect feature only when supported and evaluated.
+The selected categories, train/test protocol, labels, model type, and failure cases belong in the README/model card. The detector runs on every valid image; if it cannot run, return a structured error without saving an analysis. The submitted service must report unready when the required defect model cannot run. Grad-CAM is not applicable to the Random Forest quality model; use feature importance for that model. A heatmap can be added to the separate defect feature only when supported and evaluated.
 
 ## 10. Reproducibility checklist
 
@@ -150,6 +150,6 @@ The selected category, train/test protocol, labels, model type, and failure case
 - Feature extraction code is shared by train and inference.
 - Random seeds, config, and dependencies are recorded.
 - Test metrics and failure cases are saved.
-- The scoped defect detector has its own held-out metrics and failure cases, and its artifact loads in the submitted app.
+- The defect detector has its own held-out metrics and failure cases, and its artifact loads in the submitted app.
 - Dataset and large model files are excluded from Git.
 - The same model artifact can be loaded by the API without external AI services.
