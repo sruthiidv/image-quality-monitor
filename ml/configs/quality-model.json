@@ -1,0 +1,10 @@
+{
+  "seed": 20261230,
+  "target_split_counts": {"train": 700, "validation": 100, "test": 100},
+  "minimum_strength": 0.25,
+  "severe_strength": 0.8,
+  "mixed_b_underexposure_on_even_id": true,
+  "model_version": "quality-rf-1",
+  "weights": [20, 20, 15, 15, 30],
+  "acceptable_boundary": 70
+}

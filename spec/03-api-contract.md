@@ -24,8 +24,9 @@ Example success response (`201 Created`):
     "brightness_mean": 0.53,
     "sharpness_laplacian_variance": 142.8
   },
-  "defect": {"status": "not_detected", "type": null, "confidence": 0.12},
-  "model_version": "quality-rf-1"
+  "defect": {"status": "not_detected", "type": null, "confidence": 0.08, "heatmap": "data:image/png;base64,..."},
+  "model_version": "quality-rf-1",
+  "defect_model_version": "defect-resnet18-1"
 }
 ```
 
@@ -35,8 +36,8 @@ The response is intentionally close to the assessment’s sample. The additional
 
 - `quality_score`: integer or one-decimal number in `[0, 100]`.
 - `quality_label`: `ACCEPTABLE`, `DEGRADED`, or `POTENTIALLY_DEFECTIVE`.
-- `issues`: zero or more quality issues. `type` is `blur`, `noise`, `underexposure`, or `overexposure`; `severity` is `low`, `medium`, or `high`; `confidence` is in `[0,1]`.
-- `defect.status`: `detected` or `not_detected` for every successful analysis. The required detector runs on every valid uploaded image. If it cannot run, return an error and do not save a completed analysis. `defect.confidence` is a model score unless calibration is demonstrated; its reliability on images unlike the evaluation data is unknown.
+- `issues`: zero or more quality issues. `type` is `blur`, `noise`, `underexposure`, `overexposure`, or `severe_degradation`; `severity` is `low`, `medium`, or `high`; `confidence` is in `[0,1]`. These are the five independent trained quality outputs after image-level patch aggregation.
+- `defect.status`: `detected` or `not_detected` for every successful analysis. The required detector scans every valid image. `confidence` is the maximum patch classifier score in `[0,1]`, not a calibrated probability. `type` is `visual_defect` when detected and null otherwise. `heatmap` is an image-aligned PNG data URL showing patch scores. If the detector cannot run, return an error and save no completed analysis.
 - `image_stats`: finite JSON numbers only; omit unavailable metrics rather than returning NaN/Infinity.
 
 ## `GET /api/v1/analyses`
@@ -61,7 +62,7 @@ Returns the same detail schema as `POST`; return `404` when the UUID is not pres
 ## `GET /api/v1/health`
 
 ```json
-{"status": "ok", "model_ready": true, "model_version": "quality-rf-1", "defect_model_ready": true, "defect_model_version": "defect-1", "database_ready": true}
+{"status": "ok", "model_ready": true, "model_version": "quality-rf-1", "defect_model_ready": true, "defect_model_version": "defect-resnet18-1", "database_ready": true}
 ```
 
 Return `503 Service Unavailable` if either required model or database initialization failed. Do not report ready if quality or defect inference cannot run.

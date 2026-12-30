@@ -1,0 +1,13 @@
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info
+frontend/node_modules
+frontend/dist
+ml/data
+ml/artifacts
+ml/reports/strength_review
+tmp
+*.sqlite3
+*.db

@@ -1,85 +1,24 @@
-# Image Quality Monitor — Repository Structure
+# Repository structure
 
-Repository name: `image-quality-monitor`
+| Path | Purpose |
+|---|---|
+| `backend/app/main.py` | FastAPI endpoints, lifespan readiness, error handling. |
+| `backend/app/ml/features.py` | Shared quality patch features and aggregation. |
+| `backend/app/ml/quality_model.py` | Five-output Random Forest artifact loader and inference. |
+| `backend/app/ml/resnet_features.py` | CPU-only, local-weight ResNet-18 feature extractor and whole-image patch grid. |
+| `backend/app/ml/defect_model.py` | Small defect classifier loader, image threshold, and heatmap. |
+| `backend/app/services/` | Upload validation and combined product decision. |
+| `backend/app/db/` | SQLite completed-analysis persistence. |
+| `backend/tests/` | API and feature/heatmap tests. |
+| `frontend/src/` | React upload, result, heatmap, and history UI. |
+| `ml/configs/quality-model.json` | Fixed seed, damage cutoffs, score weights. |
+| `ml/scripts/inspect_div2k.py`, `make_audit_gallery.py`, `build_manifest.py` | Original audit and pre-damage split. |
+| `ml/scripts/generate_quality_versions.py`, `build_quality_versions.py` | Eight synthetic quality versions and labels. |
+| `ml/scripts/generate_defects.py`, `train_defect_model.py` | Masked synthetic defects and DIV2K-only training. |
+| `ml/scripts/prepare_resnet18_weights.py` | Explicit official weight download and verification during setup. |
+| `ml/scripts/evaluate_quality_model.py`, `evaluate_defect_div2k.py`, `evaluate_defect_model.py`, `evaluate_phone_photos.py` | Frozen final test reports. |
+| `ml/data/`, `ml/artifacts/` | Ignored datasets, generated images, and model weights/artifacts. |
+| `ml/manifests/`, `ml/reports/` | Compact audit/split/config reports; private phone labels are ignored. |
+| `spec/` | Product, architecture, API, data/model, and implementation plan. |
 
-```text
-image-quality-monitor/
-├── README.md
-├── SPEC.md                         # SDD entry point and links to these docs
-├── docker-compose.yml
-├── .env.example
-├── .gitignore
-├── docs/
-│   ├── product-spec.md
-│   ├── architecture.md
-│   ├── api-contract.md
-│   ├── data-and-model.md
-├── backend/
-│   ├── pyproject.toml
-│   ├── Dockerfile
-│   ├── app/
-│   │   ├── main.py                 # FastAPI app and startup/lifespan
-│   │   ├── api/
-│   │   │   ├── routes_health.py
-│   │   │   └── routes_analyses.py
-│   │   ├── schemas/                # Pydantic request/response schemas
-│   │   ├── services/
-│   │   │   ├── image_validation.py
-│   │   │   ├── analysis_service.py
-│   │   │   ├── score_service.py
-│   │   │   └── defect_service.py
-│   │   ├── ml/
-│   │   │   ├── features.py         # Shared train/inference feature extractor
-│   │   │   ├── quality_model.py    # Model loading and prediction adapter
-│   │   │   ├── defect_model.py     # Separate defect detector adapter
-│   │   │   └── artifacts/          # Local artifacts; ignored by Git
-│   │   ├── db/
-│   │   │   ├── database.py
-│   │   │   ├── models.py
-│   │   │   └── repository.py
-│   │   └── config.py
-│   └── scripts/
-│       └── seed_demo_data.py        # Optional small local demo records
-├── frontend/
-│   ├── package.json
-│   ├── vite.config.ts
-│   ├── Dockerfile
-│   └── src/
-│       ├── api/client.ts
-│       ├── types/analysis.ts
-│       ├── components/
-│       │   ├── ImageUploader.tsx
-│       │   ├── AnalysisResult.tsx
-│       │   ├── IssueList.tsx
-│       │   └── AnalysisHistory.tsx
-│       ├── pages/HomePage.tsx
-│       └── main.tsx
-├── ml/
-│   ├── README.md
-│   ├── requirements.txt            # Or use backend extras consistently
-│   ├── configs/quality-model.yaml
-│   ├── data/                       # Downloaded data; ignored by Git
-│   ├── manifests/
-│   │   ├── dataset_manifest.csv
-│   │   └── split_manifest.csv
-│   ├── scripts/
-│   │   ├── inspect_kadid.py
-│   │   ├── build_manifest.py
-│   │   ├── extract_features.py
-│   │   ├── train_quality_model.py
-│   │   └── evaluate_quality_model.py
-│   ├── reports/                    # Metrics and figures committed if small
-│   └── artifacts/                  # Serialized model; ignored unless tiny
-└── sample-images/
-    ├── README.md
-    └── ...                         # Small, permitted examples only
-```
-
-## Structure rules
-
-- Keep training scripts and runtime inference code in separate modules, but import the exact same feature extractor from both.
-- Keep dataset files, user uploads, SQLite database, and large model binaries out of Git.
-- Commit a compact split manifest and metrics report, not the full dataset.
-- API routes should call services; routes should not contain image-processing or database logic.
-- Frontend API types should mirror `docs/api-contract.md`.
-- If time is tight, combine small modules rather than create empty abstractions; preserve the boundaries for validation, ML, persistence, and API.
+Training and runtime must share quality feature extraction and defect patch/encoder code. Never commit DIV2K, MVTec AD, phone images, synthetic image outputs, ResNet weights, or classifier artifacts. Keep compact manifests and measured reports where redistribution and privacy allow.

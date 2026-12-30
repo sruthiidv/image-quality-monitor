@@ -1,133 +1,29 @@
-# Image Quality Monitor — Architecture
+# Architecture
 
-## 1. Architectural decisions
-
-| Decision | Choice | Why |
-|---|---|---|
-| Backend | Python + FastAPI | Python has mature image/ML libraries; FastAPI provides a small, typed REST API and automatic OpenAPI docs. |
-| Frontend | React + Vite + TypeScript | Fast iteration, explicit API types, and a familiar component model. |
-| Quality model | scikit-learn multi-output Random Forest on engineered features | The assessment accepts classical ML; this avoids training a large network while keeping a learned decision component that is easy to inspect. |
-| Image processing | OpenCV + NumPy | Decode and consistently process images and calculate interpretable quality features. |
-| Database | SQLite | No separate server is required for the assessment MVP; a repository layer can later support PostgreSQL. |
-| Defect model | Separate visual-anomaly detector behind an interface | KADID does not contain product-defect labels; separate data/model prevents misleadingly mixing tasks. |
-| Packaging | Docker Compose | Makes frontend/backend/model setup reproducible on another machine. |
-
-## 2. System context
-
-```mermaid
-flowchart LR
-  User --> Web[React web app]
-  Web --> API[FastAPI service]
-  API --> Quality[Quality inference]
-  API --> Defect[Defect inference]
-  Quality --> Features[OpenCV feature extraction]
-  Quality --> Model[Random Forest artifact]
-  Defect --> DefectArtifact[Separate defect artifact]
-  API --> DB[(SQLite)]
+```text
+Browser (React/TypeScript)
+  -> FastAPI upload/history/detail/health
+     -> image validation and RGB decode
+     -> quality Random Forest: native 512-pixel patches, five scores
+     -> defect classifier: all 224-pixel patches -> frozen ResNet-18 features
+        -> logistic regression patch scores -> max image score and heatmap
+     -> product score and label -> SQLite completed-analysis record
 ```
 
-The defect component is required in the submitted application and runs on every valid uploaded image without a category selection. If it cannot run, the API returns a structured error and does not save a completed analysis. An unavailable required detector makes service readiness fail. Evaluation on industrial images does not establish accuracy on arbitrary photos.
+## Runtime
 
-## 3. Runtime request flow
+The backend accepts JPEG, PNG, and WebP subject to configured byte/pixel limits. Each valid image runs both required models. If either model fails, return a structured error and save nothing; health is unready when model artifacts or database are missing. Upload bytes are not saved by default. The SQLite record contains result JSON, including the compact PNG data URL heatmap, and metadata needed for history/detail. The frontend shows upload preview, quality score, issues, defect status/score/heatmap, and paginated history.
 
-1. Browser posts a multipart image to `POST /api/v1/analyses`.
-2. API checks request size, extension/content type, and successful decode. Use decoded pixel data rather than trusting the filename or MIME type.
-3. API normalizes color and dimensions for feature extraction; preserve original aspect ratio for global features. Do not silently crop away potentially relevant content.
-4. Feature extractor computes the same named features and order used in training.
-5. Quality model returns per-issue scores. Threshold and severity policy converts scores to detected issues.
-6. Required defect adapter runs independently for every valid image.
-7. Score builder combines supported quality issues and defect result under documented rules.
-8. Repository stores result JSON plus searchable columns and timestamp.
-9. API responds with the persisted result. Frontend renders it and refreshes history.
+The quality extractor and image aggregation are shared between training and inference. It uses native-resolution 512-pixel crops with 256-pixel stride and at most 64 spread samples. For blur, noise, and severe degradation, aggregate the top 10% patch scores; average exposure scores. Global exposure measurements use the full image. The defect extractor uses every 224-pixel patch with 224-pixel stride, including edge positions. Its image score is the maximum patch score; the heatmap averages overlapping patch scores over image coordinates. On huge inputs, whole-image scanning can take substantial CPU time.
 
-## 4. Quality ML design
+The defect runtime constructs torchvision ResNet-18 with `weights=None`, verifies and loads a local pretrained weights file, freezes its parameters, removes its classification head, and extracts CPU-only 512-dimensional features. A small logistic regression classifier predicts patch defect scores. There is no inference-time network access or category gate. Output status is `detected` or `not_detected`, with confidence score and heatmap. The score is not calibrated probability; the heatmap localizes patch evidence rather than exact defect boundaries.
 
-### 4.1 Task formulation
+## Data flow and model lifecycle
 
-Use a multi-label classification target with independent labels for `blur`, `noise`, `underexposure`, and `overexposure`. KADID provides one artificial distortion per distorted example, so initial labels are mostly one-hot; clean references have all four labels set to false. Treat KADID darkening and brightening as proxies for under/overexposure. If combined synthetic examples are added, generate them only within the training partition and record their origin. Severe degradation is represented by a high-severity finding or the documented low-score boundary, not by claiming an additional KADID label.
+Both models fit only on manually screened DIV2K originals. Combine the public 800 train and 100 validation HR releases, then split by original before generation, targeting roughly 700/100/100 with fixed seed. The quality model sees eight damage versions and five binary outputs. Severe degradation comprises heavy JPEG compression and missing/scrambled blocks. The defect classifier sees mask-positive synthetic scratches, branching cracks, stains, holes, and pasted patches; clean and quality-damaged patches are negatives. Both models choose thresholds on DIV2K validation. The pretrained ResNet-18 weights come from official torchvision `IMAGENET1K_V1`; the downloaded file and its checksum travel beside the defect classifier artifact.
 
-### 4.2 Features
+Evaluate the frozen quality model on DIV2K test originals. Evaluate the frozen defect model on MVTec AD bottle/leather/tile official **test** folders. Run a separate final evaluation on 30-50 frozen-label phone photos. MVTec and phone images never influence training or thresholds. Report per-output quality metrics, overall and per-category defect metrics, transfer failures, and synthetic-training limits. Keep all dataset images, private paths, and large artifacts outside Git.
 
-Implement one deterministic feature extractor shared by training and inference. Candidate feature set:
+## API and persistence
 
-| Feature group | Candidate features | Reason |
-|---|---|---|
-| Brightness/exposure | Mean and standard deviation of luminance; low/high clipped pixel fractions; luminance percentiles | Captures darkening, brightening, and dynamic range. |
-| Sharpness | Variance of Laplacian; gradient magnitude mean/variance; edge density | Captures loss of high-frequency detail. |
-| Noise | High-pass residual robust standard deviation; local variance summaries | Estimates grain while reducing dependence on global brightness. |
-| Contrast/color | Luminance percentile range; contrast; saturation mean/std | Helps distinguish contrast and color shifts from exposure. |
-| General image | Width, height, aspect ratio, grayscale proportion, entropy | Adds context and helps identify unusual inputs. |
-
-#### Required assessment capability mapping
-
-| Required capability | Implementation | Data/model boundary |
-|---|---|---|
-| Blur / insufficient sharpness | Laplacian and gradient features plus learned blur prediction; severity policy distinguishes low/medium/high impact. | KADID blur distortion families. |
-| Underexposure | Luminance statistics and dark-pixel fraction plus learned underexposure-like prediction. | KADID darkening is a proxy, not camera exposure ground truth. |
-| Overexposure | Luminance statistics and bright-pixel fraction plus learned overexposure-like prediction. | KADID brightening is a proxy, not camera exposure ground truth. |
-| Image noise | High-pass residual and local-variance features plus learned noise prediction. | KADID noise families. |
-| Image corruption | Validate type/size and attempt decode. Return a structured 4xx error for unreadable/corrupt files; do not return a fabricated quality result. | Backend validation, before features/model. |
-| Severe degradation | Report high severity when validated issue severity or the documented overall score crosses its severe boundary. | Derived from quality model outputs and score policy; include in evaluation/failure discussion. |
-| Potential visual defect | Run one separate defect/anomaly detector for every valid image, trained or fitted and evaluated on suitable held-out labelled data. | Separate from KADID and the four-output quality model; report domain limits. |
-
-Features must be tested for numerical stability on small, flat, grayscale, and very large images. Use explicit resize limits for cost control and consistent feature computations; record the policy in training metadata.
-
-### 4.3 Model and thresholds
-
-- Baseline: `RandomForestClassifier` wrapped with a multi-output strategy or one binary Random Forest per issue.
-- Tune a small set of parameters using validation data; avoid an unnecessarily broad search in a 48-hour assessment.
-- Select per-issue thresholds using validation precision/recall tradeoffs and state the selected operating point.
-- Store feature names, class names, threshold values, library versions, split manifest, training timestamp, and model version alongside the serialized model.
-- At inference, fail readiness if model feature schema/version does not match the application.
-
-### 4.4 Required defect detector
-
-Keep defect inference behind `DefectDetector.predict(image)`. Train or fit a shared detector across multiple MVTec AD categories, subject to dataset terms and a data/compute audit. Select its decision threshold without using the final test set, and evaluate it on held-out labelled normal and defective examples. Report pooled and per-category support, confusion counts, precision, recall, F1, and representative false positives and false negatives; add ROC-AUC or an anomaly metric when appropriate. Document the categories, split, threshold, model version, and limits separately from the quality model. An independently labelled external-domain evaluation would further test behavior on other images. Do not train it from KADID. Return `detected` or `not_detected` plus score and model metadata for every successful analysis. A heatmap is optional and should only be shown if the chosen method yields meaningful localization.
-
-### 4.5 Dataset protocol
-
-- Primary source: KADID-10k images, distortion metadata/filenames, and quality ratings.
-- Parse labels from the documented dataset metadata/filename mapping; verify the mapping with a sample manifest before training.
-- Split by the 81 pristine source-image IDs, not by individual distorted files. Persist the split manifest so evaluation can be reproduced.
-- Report per-issue precision, recall, F1, support, and confusion information where applicable. Include a small qualitative error table.
-- Report KADID results separately from any additional synthetic combinations or external dataset.
-- Do not put downloaded datasets or large trained artifacts in Git. Provide a script/instructions to obtain data and store artifacts in ignored local paths. Confirm dataset license/attribution requirements before redistribution.
-
-## 5. Quality score policy
-
-The API output score is computed from issue confidence and severity penalties, then clamped to `[0, 100]`. Store the individual issue outputs so the overall score is not an opaque result. Keep threshold/weight configuration versioned. A detected defect may lower the score and change the label to `POTENTIALLY_DEFECTIVE`; document exactly how. The score must not be described as calibrated or standardized.
-
-## 6. Persistence model
-
-SQLite table `analyses`:
-
-| Column | Type | Notes |
-|---|---|---|
-| `id` | TEXT primary key | UUID. |
-| `created_at` | TEXT | UTC ISO-8601 timestamp. |
-| `original_filename` | TEXT | Sanitized display name only. |
-| `content_type` | TEXT | Detected/validated image type. |
-| `width`, `height` | INTEGER | Decoded dimensions. |
-| `quality_score` | REAL | 0–100. |
-| `quality_label` | TEXT | Enumerated label. |
-| `issues_json` | TEXT | Ordered issue entries. |
-| `image_stats_json` | TEXT | Small set of explainable measurements. |
-| `model_version` | TEXT | Quality model version. |
-| `defect_status` | TEXT | `detected` or `not_detected` for completed analyses. |
-| `defect_score` | REAL nullable | Separate detector output if available. |
-
-Avoid persisting raw image content in the MVP. Add pagination to history even if the initial UI shows only a small recent page.
-
-## 7. Deployment topology
-
-Docker Compose starts the API and frontend. The API mounts a persistent local volume for SQLite and read-only paths for both required model artifacts. The frontend calls the API using a configurable base URL. The API loads both model artifacts once at startup; `/health` reports readiness only when quality and defect inference can run. Local deployment is sufficient; cloud deployment is optional.
-
-## 8. Security and reliability basics
-
-- Enforce maximum upload bytes and decoded pixel count.
-- Validate decoded format, not just extension; catch decoder exceptions.
-- Generate server-side IDs and sanitize filenames before storing/displaying.
-- Do not execute or trust uploaded content as code or paths.
-- Configure CORS only for the frontend origin used in deployment.
-- Do not log image bytes or unnecessarily sensitive filenames.
-- Return a structured error body and appropriate 4xx/5xx code.
+See [API contract](03-api-contract.md). `POST /api/v1/analyses` returns the completed result with ID and timestamp; `GET /api/v1/analyses` provides paginated history; `GET /api/v1/analyses/{id}` retrieves a result; `GET /api/v1/health` reports readiness. A detected defect lowers the score by 20 and sets `POTENTIALLY_DEFECTIVE`; otherwise quality thresholds determine `DEGRADED` or `ACCEPTABLE`. The score is a product summary, not a scientific quality scale.
