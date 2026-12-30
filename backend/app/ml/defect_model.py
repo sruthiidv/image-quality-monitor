@@ -1,4 +1,4 @@
-"""Whole-image synthetic-defect detector using frozen ResNet-18 patch features."""
+"""Whole-image VisA-trained defect detector using frozen ResNet-18 features."""
 
 from __future__ import annotations
 

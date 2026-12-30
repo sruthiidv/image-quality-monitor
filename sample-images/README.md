@@ -1,7 +1,7 @@
 # Sample images
 
-Do not copy DIV2K or MVTec AD images into this folder. Their licenses and the DIV2K image copyrights do not grant a general redistribution right here.
+Do not copy DIV2K or VisA images into this tracked folder. Keep dataset images and private phone photos in ignored local data paths.
 
-After obtaining the datasets locally, use one DIV2K test original and the deterministic generation scripts to demonstrate clean, blur, noise, under/overexposure, severe compression plus block damage, mixed outcomes, and masked synthetic defects. Use local MVTec AD bottle, leather, and tile official test images to show external good/defective examples and the patch heatmap. A text file or report may record filenames and expected conditions without committing image bytes.
+After training, use a held-out DIV2K test original to demonstrate clean, blur, noise, under/overexposure, severe compression plus block damage, and mixed quality outcomes. Use held-out VisA test images across object types to show good/defective results and the patch heatmap. Record expected conditions in text without committing image bytes. Defect detection learned from 12 VisA object types and may be unreliable elsewhere.
 
 For corrupt-upload behavior, create a small local text file with a `.png` extension and upload it; the API should return `image_decode_failed` and save no analysis.

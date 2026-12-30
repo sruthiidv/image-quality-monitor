@@ -26,7 +26,7 @@ Example success response (`201 Created`):
   },
   "defect": {"status": "not_detected", "type": null, "confidence": 0.08, "heatmap": "data:image/png;base64,..."},
   "model_version": "quality-rf-1",
-  "defect_model_version": "defect-resnet18-1"
+  "defect_model_version": "defect-visa-resnet18-1"
 }
 ```
 
@@ -62,7 +62,7 @@ Returns the same detail schema as `POST`; return `404` when the UUID is not pres
 ## `GET /api/v1/health`
 
 ```json
-{"status": "ok", "model_ready": true, "model_version": "quality-rf-1", "defect_model_ready": true, "defect_model_version": "defect-resnet18-1", "database_ready": true}
+{"status": "ok", "model_ready": true, "model_version": "quality-rf-1", "defect_model_ready": true, "defect_model_version": "defect-visa-resnet18-1", "database_ready": true}
 ```
 
 Return `503 Service Unavailable` if either required model or database initialization failed. Do not report ready if quality or defect inference cannot run.

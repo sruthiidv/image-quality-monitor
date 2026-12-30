@@ -9,6 +9,8 @@ frontend/dist/
 ml/data/
 ml/artifacts/
 ml/manifests/phone_labels.csv
+ml/manifests/visa_split.csv
+ml/manifests/visa_split.summary.json
 ml/reports/strength_review/
 backend/app/ml/artifacts/
 *.sqlite3

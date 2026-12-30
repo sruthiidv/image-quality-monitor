@@ -89,7 +89,7 @@ export default function App() {
           <img className="heatmap" src={result.defect.heatmap} alt="Defect score heatmap; stronger red indicates higher model score" />
           <h3>Image measurements</h3>
           <dl className="stats">{Object.entries(result.image_stats).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{Number.isInteger(value) ? value : value.toFixed(4)}</dd></div>)}</dl>
-          <p className="muted foot">Both models train on DIV2K with synthetic damage. Bottle, leather, tile, and phone photos are external tests. Model scores are not calibrated probabilities.</p>
+          <p className="muted foot">Quality learns from synthetic damage on DIV2K. Defect detection learns from 12 VisA object types and may be unreliable on other images. Model scores are not calibrated probabilities.</p>
           <p className="muted foot">Saved {new Date(result.created_at).toLocaleString()} · Quality model {result.model_version} · Defect model {result.defect_model_version}</p>
         </>}
       </section>

@@ -1,24 +1,24 @@
 # Model workflow
 
-Both models train and validate on **all 900** public DIV2K HR originals (800 train release plus 100 validation release). There is no source screening or exclusion. Split by original photo with seed `20261230` before synthetic damage: exactly 700/100/100 train/validation/test. Some originals may already have quality problems, causing noisy clean labels; report this limitation. [Data/model spec](../spec/04-data-and-model.md) explains labels, patches, evaluation, and licenses.
+The quality Random Forest trains and validates on DIV2K with synthetic quality damage only. Use all 900 public HR originals, split by photo with fixed seed `20261230` into 700/100/100 before generating damage. It produces blur, noise, underexposure, overexposure, and severe-degradation outputs. Its eight image versions and native 512-pixel patch features are detailed in [the data/model spec](../spec/04-data-and-model.md).
 
-Run from the repository root with backend dependencies installed:
+The defect classifier trains on **VisA normal and defective images**, not generated defects. Keep the original 12-category VisA tree and masks in ignored `ml/data/visa/`. `build_visa_manifest.py` groups near-identical views using explicit item IDs, view names, and conservative visual hashes, then assigns grouped normal and defective images to approximately 60/20/20 train/validation/test per category. Review `visa_split.summary.json` and supply `--groups` for known item views that need explicit grouping. The split manifest is ignored and must be kept with the experiment. Missing or empty anomaly masks stop preparation.
+
+Train on balanced good and mask-positive defective 224-pixel patches. A defective patch needs at least 32 nonzero VisA mask pixels. Frozen CPU ResNet-18 ImageNet features feed balanced logistic regression. The weights are official torchvision `ResNet18_Weights.IMAGENET1K_V1`; prepare and verify them before training. Runtime uses the local file only. Score every image patch and use the maximum score for the image. Select the image threshold on VisA validation only; evaluate the frozen model on VisA test once. Report ROC-AUC, precision, recall, F1, confusion counts, false alarms, and failure examples overall and for each category. Scores are not calibrated probabilities; heatmaps show patch evidence.
+
+Run from the repository root after installing backend dependencies:
 
 ```text
 python ml/scripts/build_manifest.py
 python ml/scripts/review_strengths.py
-# Review mild levels and set the cutoffs in ml/configs/quality-model.json.
 python ml/scripts/build_quality_versions.py
 python ml/scripts/prepare_resnet18_weights.py
 python ml/scripts/train_quality_model.py
+python ml/scripts/build_visa_manifest.py
 python ml/scripts/train_defect_model.py
-# Freeze both model artifacts and thresholds before final tests.
 python ml/scripts/evaluate_quality_model.py
-python ml/scripts/evaluate_defect_div2k.py
 python ml/scripts/evaluate_defect_model.py
 python ml/scripts/evaluate_phone_photos.py --labels ml/manifests/phone_labels.csv
 ```
 
-The quality Random Forest uses eight versions per original and five binary outputs. Its severe-degradation recipe applies heavy JPEG compression and missing or scrambled rectangular blocks. The defect pipeline draws scratches, branching cracks, stains, irregular holes, and pasted patches with masks; only visibly masked patches are positive. Clean, blur, noise, dark, bright, and heavily compressed patches supply negatives. Frozen torchvision `ResNet18_Weights.IMAGENET1K_V1` features feed a balanced logistic regression classifier. The weight preparation script fetches and verifies official PyTorch weights **only during setup**; runtime loads the local file with no download. All inference is CPU-only.
-
-MVTec AD bottle, leather, and tile **official test images only** and 30-50 consented phone photos are external final tests. They never fit either model or choose thresholds. Copy `phone_labels.example.csv` to ignored `phone_labels.csv`, enter frozen hand labels, and report its results separately. The MVTec evaluation script reads only `test` folders. No dataset images, private photos/labels, or model artifacts belong in Git. Reports are written to `ml/reports/`; report measured values only after the real runs finish.
+Review quality damage strength before fitting, and freeze both thresholds before final tests. The separately labelled 30–50 phone photos are an additional external test; they never train either model or set thresholds. Keep DIV2K, VisA, phone photos, split details derived from private data, and model weights out of Git. Credit [DIV2K](https://data.vision.ee.ethz.ch/cvl/DIV2K/) and [VisA](https://github.com/amazon-science/spot-diff) (CC BY 4.0) in submissions. Defect detection learned from 12 VisA object types and may be unreliable elsewhere. Report only measured results from actual runs.

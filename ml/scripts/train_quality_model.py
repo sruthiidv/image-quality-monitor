@@ -20,9 +20,9 @@ from app.ml.features import FEATURE_NAMES, FEATURE_VERSION, OUTPUTS, aggregate_s
 
 
 def cases(rows: list[dict], data_root: Path, split: str):
-    for row in rows:
-        if row["split"] != split:
-            continue
+    selected = [row for row in rows if row["split"] == split]
+    completed = 0
+    for row in selected:
         path = data_root / row["path"]
         with Image.open(path) as source:
             source.load()
@@ -30,6 +30,9 @@ def cases(rows: list[dict], data_root: Path, split: str):
                 image, labels, parameters = make_version(source, row["original_id"], version)
                 features, _ = extract_quality_features(image)
                 yield row["original_id"], version, features, np.asarray(labels, dtype=int), parameters
+        completed += 1
+        if completed % 25 == 0 or completed == len(selected):
+            print(f"{split}: processed {completed}/{len(selected)} originals", flush=True)
 
 
 def positive_scores(estimators, features: np.ndarray) -> np.ndarray:
@@ -56,6 +59,7 @@ def main() -> None:
     if len(version_rows) != expected_versions:
         raise SystemExit("Synthetic version manifest is missing or incomplete.")
     cfg = config()
+    print("Extracting training features and fitting five Random Forest outputs...", flush=True)
     train_features, train_labels = [], []
     train_cases = 0
     for _, _, features, labels, _ in cases(rows, args.data, "train"):
@@ -75,6 +79,7 @@ def main() -> None:
         model.fit(x_train, y_train[:, index])
         estimators.append(model)
     validation_scores, validation_labels = [], []
+    print("Selecting issue thresholds using DIV2K validation only...", flush=True)
     for _, _, features, labels, _ in cases(rows, args.data, "validation"):
         validation_scores.append(aggregate_scores(positive_scores(estimators, features)))
         validation_labels.append(labels)
