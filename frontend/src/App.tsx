@@ -82,7 +82,7 @@ export default function App() {
           <h3>Quality issues</h3>
           {result.issues.length === 0 ? <p>No supported quality issue crossed its threshold.</p> :
             <ul className="issues">{result.issues.map(issue => <li key={issue.type}>
-              <strong>{labelText[issue.type]}</strong><span>{issue.severity} · score {issue.confidence.toFixed(2)}</span>
+              <strong>{labelText[issue.type] || issue.type.replaceAll('_', ' ')}</strong><span>{issue.severity} · score {issue.confidence.toFixed(2)}</span>
             </li>)}</ul>}
           <h3>Potential visual defect</h3>
           <p>{result.defect.status === 'detected' ? 'Potential defect detected' : 'No defect detected'} · model score {result.defect.confidence.toFixed(2)}</p>

@@ -2,7 +2,7 @@ export type QualityLabel = 'ACCEPTABLE' | 'DEGRADED' | 'POTENTIALLY_DEFECTIVE';
 export type DefectStatus = 'detected' | 'not_detected';
 
 export interface Issue {
-  type: 'blur' | 'noise' | 'underexposure' | 'overexposure' | 'severe_degradation';
+  type: string;
   severity: 'low' | 'medium' | 'high';
   confidence: number;
 }
