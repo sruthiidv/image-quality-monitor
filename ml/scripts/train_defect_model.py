@@ -21,7 +21,7 @@ from app.ml.defect_model import DEFECT_FEATURE_VERSION
 from app.ml.resnet_features import ResNetPatchEncoder, patch_boxes
 
 SEED = 20261230
-MIN_MASK_PIXELS = 32
+MIN_MASK_PIXELS = 1
 MAX_PATCHES_PER_IMAGE = 4
 
 

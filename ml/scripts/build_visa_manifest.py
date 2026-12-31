@@ -21,11 +21,6 @@ SEED = 20261230
 FIELDS = ["category", "label", "split", "group_id", "image", "mask"]
 
 
-def _hash(image: Image.Image) -> int:
-    gray = np.asarray(image.convert("L").resize((9, 8), Image.Resampling.LANCZOS))
-    return sum(int(value) << index for index, value in enumerate((gray[:, 1:] > gray[:, :-1]).flat))
-
-
 def _file_hash(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -53,7 +48,7 @@ def inventory(root: Path) -> list[dict[str, str | int]]:
                 if label == "defective" and not mask.is_file():
                     raise ValueError(f"Missing VisA defect mask: {mask}")
                 with Image.open(path) as source:
-                    size, visual_hash = source.size, _hash(source)
+                    size = source.size
                 if label == "defective":
                     with Image.open(mask) as source:
                         if source.size != size or not np.any(np.asarray(source)):
@@ -61,7 +56,7 @@ def inventory(root: Path) -> list[dict[str, str | int]]:
                 rows.append({"category": category, "label": label,
                              "image": path.relative_to(root).as_posix(),
                              "mask": mask.relative_to(root).as_posix() if label == "defective" else "",
-                             "hash": visual_hash, "file_hash": _file_hash(path),
+                             "file_hash": _file_hash(path),
                              "stem_group": _stem_group(path.stem)})
     return rows
 

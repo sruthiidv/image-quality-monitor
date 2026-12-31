@@ -1,0 +1,484 @@
+{
+  "model_version": "quality-rf-1",
+  "split_sha256": "ce505b56ce87916e6582e559c68ee5593eac618fddd38f3993765bc4837de6d0",
+  "originals": 100,
+  "versions": 800,
+  "synthetic_training": true,
+  "metrics": {
+    "blur": {
+      "support": 169,
+      "tp": 143,
+      "fp": 27,
+      "fn": 26,
+      "tn": 604,
+      "precision": 0.8411764705882353,
+      "recall": 0.8461538461538461,
+      "f1": 0.8436578171091446,
+      "errors": [
+        {
+          "original_id": "0008",
+          "version": "blur",
+          "score": 0.8647
+        },
+        {
+          "original_id": "0008",
+          "version": "noise",
+          "score": 0.8279
+        },
+        {
+          "original_id": "0040",
+          "version": "noise",
+          "score": 0.8316
+        },
+        {
+          "original_id": "0071",
+          "version": "mixed_a",
+          "score": 0.6675
+        },
+        {
+          "original_id": "0079",
+          "version": "noise",
+          "score": 0.8853
+        },
+        {
+          "original_id": "0084",
+          "version": "noise",
+          "score": 0.8662
+        },
+        {
+          "original_id": "0109",
+          "version": "mixed_a",
+          "score": 0.6042
+        },
+        {
+          "original_id": "0138",
+          "version": "blur",
+          "score": 0.7576
+        },
+        {
+          "original_id": "0138",
+          "version": "mixed_a",
+          "score": 0.6654
+        },
+        {
+          "original_id": "0169",
+          "version": "noise",
+          "score": 0.8192
+        },
+        {
+          "original_id": "0180",
+          "version": "mixed_a",
+          "score": 0.7472
+        },
+        {
+          "original_id": "0256",
+          "version": "blur",
+          "score": 0.6019
+        },
+        {
+          "original_id": "0256",
+          "version": "mixed_a",
+          "score": 0.3426
+        },
+        {
+          "original_id": "0290",
+          "version": "noise",
+          "score": 0.783
+        },
+        {
+          "original_id": "0294",
+          "version": "blur",
+          "score": 0.9596
+        },
+        {
+          "original_id": "0294",
+          "version": "noise",
+          "score": 0.8644
+        },
+        {
+          "original_id": "0307",
+          "version": "noise",
+          "score": 0.8654
+        },
+        {
+          "original_id": "0337",
+          "version": "mixed_a",
+          "score": 0.7113
+        },
+        {
+          "original_id": "0342",
+          "version": "mixed_a",
+          "score": 0.6928
+        },
+        {
+          "original_id": "0355",
+          "version": "noise",
+          "score": 0.8614
+        }
+      ]
+    },
+    "noise": {
+      "support": 168,
+      "tp": 168,
+      "fp": 4,
+      "fn": 0,
+      "tn": 628,
+      "precision": 0.9767441860465116,
+      "recall": 1.0,
+      "f1": 0.9882352941176471,
+      "errors": [
+        {
+          "original_id": "0452",
+          "version": "noise",
+          "score": 0.878
+        },
+        {
+          "original_id": "0526",
+          "version": "clean",
+          "score": 0.8139
+        },
+        {
+          "original_id": "0526",
+          "version": "noise",
+          "score": 0.9659
+        },
+        {
+          "original_id": "0855",
+          "version": "noise",
+          "score": 0.9607
+        }
+      ]
+    },
+    "underexposure": {
+      "support": 122,
+      "tp": 113,
+      "fp": 10,
+      "fn": 9,
+      "tn": 668,
+      "precision": 0.9186991869918699,
+      "recall": 0.9262295081967213,
+      "f1": 0.9224489795918367,
+      "errors": [
+        {
+          "original_id": "0222",
+          "version": "underexposed",
+          "score": 0.2999
+        },
+        {
+          "original_id": "0254",
+          "version": "underexposed",
+          "score": 0.4768
+        },
+        {
+          "original_id": "0307",
+          "version": "underexposed",
+          "score": 0.7535
+        },
+        {
+          "original_id": "0308",
+          "version": "mixed_b",
+          "score": 0.7041
+        },
+        {
+          "original_id": "0337",
+          "version": "underexposed",
+          "score": 0.399
+        },
+        {
+          "original_id": "0443",
+          "version": "underexposed",
+          "score": 0.4273
+        },
+        {
+          "original_id": "0480",
+          "version": "underexposed",
+          "score": 0.7062
+        },
+        {
+          "original_id": "0499",
+          "version": "underexposed",
+          "score": 0.5824
+        },
+        {
+          "original_id": "0573",
+          "version": "clean",
+          "score": 0.6742
+        },
+        {
+          "original_id": "0573",
+          "version": "blur",
+          "score": 0.6322
+        },
+        {
+          "original_id": "0581",
+          "version": "mixed_b",
+          "score": 0.9141
+        },
+        {
+          "original_id": "0637",
+          "version": "clean",
+          "score": 0.7549
+        },
+        {
+          "original_id": "0637",
+          "version": "underexposed",
+          "score": 0.8156
+        },
+        {
+          "original_id": "0637",
+          "version": "severe_degradation",
+          "score": 0.8527
+        },
+        {
+          "original_id": "0638",
+          "version": "mixed_b",
+          "score": 0.3661
+        },
+        {
+          "original_id": "0663",
+          "version": "underexposed",
+          "score": 0.5485
+        },
+        {
+          "original_id": "0728",
+          "version": "underexposed",
+          "score": 0.4799
+        },
+        {
+          "original_id": "0797",
+          "version": "mixed_b",
+          "score": 0.4265
+        },
+        {
+          "original_id": "0855",
+          "version": "mixed_b",
+          "score": 0.8665
+        }
+      ]
+    },
+    "overexposure": {
+      "support": 131,
+      "tp": 123,
+      "fp": 17,
+      "fn": 8,
+      "tn": 652,
+      "precision": 0.8785714285714286,
+      "recall": 0.9389312977099237,
+      "f1": 0.9077490774907749,
+      "errors": [
+        {
+          "original_id": "0138",
+          "version": "clean",
+          "score": 0.5356
+        },
+        {
+          "original_id": "0232",
+          "version": "clean",
+          "score": 0.749
+        },
+        {
+          "original_id": "0337",
+          "version": "mixed_b",
+          "score": 0.9862
+        },
+        {
+          "original_id": "0428",
+          "version": "overexposed",
+          "score": 0.6622
+        },
+        {
+          "original_id": "0433",
+          "version": "overexposed",
+          "score": 0.5248
+        },
+        {
+          "original_id": "0433",
+          "version": "mixed_b",
+          "score": 0.2973
+        },
+        {
+          "original_id": "0443",
+          "version": "overexposed",
+          "score": 0.7979
+        },
+        {
+          "original_id": "0469",
+          "version": "mixed_b",
+          "score": 0.9497
+        },
+        {
+          "original_id": "0480",
+          "version": "overexposed",
+          "score": 0.1948
+        },
+        {
+          "original_id": "0483",
+          "version": "overexposed",
+          "score": 0.8601
+        },
+        {
+          "original_id": "0621",
+          "version": "clean",
+          "score": 0.727
+        },
+        {
+          "original_id": "0621",
+          "version": "severe_degradation",
+          "score": 0.5968
+        },
+        {
+          "original_id": "0637",
+          "version": "overexposed",
+          "score": 0.043
+        },
+        {
+          "original_id": "0663",
+          "version": "overexposed",
+          "score": 0.9346
+        },
+        {
+          "original_id": "0688",
+          "version": "overexposed",
+          "score": 0.1341
+        },
+        {
+          "original_id": "0689",
+          "version": "mixed_b",
+          "score": 0.3727
+        },
+        {
+          "original_id": "0713",
+          "version": "overexposed",
+          "score": 0.1434
+        },
+        {
+          "original_id": "0713",
+          "version": "mixed_b",
+          "score": 0.1585
+        },
+        {
+          "original_id": "0728",
+          "version": "overexposed",
+          "score": 0.9393
+        },
+        {
+          "original_id": "0752",
+          "version": "overexposed",
+          "score": 0.8946
+        }
+      ]
+    },
+    "severe_degradation": {
+      "support": 234,
+      "tp": 193,
+      "fp": 32,
+      "fn": 41,
+      "tn": 534,
+      "precision": 0.8577777777777778,
+      "recall": 0.8247863247863247,
+      "f1": 0.840958605664488,
+      "errors": [
+        {
+          "original_id": "0012",
+          "version": "clean",
+          "score": 0.81
+        },
+        {
+          "original_id": "0012",
+          "version": "blur",
+          "score": 0.7229
+        },
+        {
+          "original_id": "0040",
+          "version": "blur",
+          "score": 0.7887
+        },
+        {
+          "original_id": "0051",
+          "version": "overexposed",
+          "score": 0.3156
+        },
+        {
+          "original_id": "0079",
+          "version": "mixed_b",
+          "score": 0.6098
+        },
+        {
+          "original_id": "0084",
+          "version": "noise",
+          "score": 0.9231
+        },
+        {
+          "original_id": "0138",
+          "version": "mixed_b",
+          "score": 0.7506
+        },
+        {
+          "original_id": "0169",
+          "version": "overexposed",
+          "score": 0.6319
+        },
+        {
+          "original_id": "0180",
+          "version": "mixed_b",
+          "score": 0.7307
+        },
+        {
+          "original_id": "0191",
+          "version": "underexposed",
+          "score": 0.7062
+        },
+        {
+          "original_id": "0197",
+          "version": "mixed_b",
+          "score": 0.4218
+        },
+        {
+          "original_id": "0199",
+          "version": "mixed_b",
+          "score": 0.5972
+        },
+        {
+          "original_id": "0212",
+          "version": "overexposed",
+          "score": 0.5183
+        },
+        {
+          "original_id": "0212",
+          "version": "severe_degradation",
+          "score": 0.7204
+        },
+        {
+          "original_id": "0256",
+          "version": "overexposed",
+          "score": 0.3611
+        },
+        {
+          "original_id": "0270",
+          "version": "mixed_b",
+          "score": 0.4527
+        },
+        {
+          "original_id": "0290",
+          "version": "clean",
+          "score": 0.7493
+        },
+        {
+          "original_id": "0290",
+          "version": "mixed_b",
+          "score": 0.8477
+        },
+        {
+          "original_id": "0302",
+          "version": "overexposed",
+          "score": 0.3798
+        },
+        {
+          "original_id": "0307",
+          "version": "blur",
+          "score": 0.8239
+        }
+      ]
+    }
+  }
+}
