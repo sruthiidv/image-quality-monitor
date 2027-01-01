@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     environment:
       DATABASE_PATH: /data/analyses.sqlite3
-      QUALITY_ARTIFACT_PATH: /models/quality.joblib
+      QUALITY_ARTIFACT_PATH: /models/quality_expanded_full_photo.joblib
       DEFECT_ARTIFACT_PATH: /models/defect.joblib
       CORS_ORIGIN: http://localhost:5173
       MAX_UPLOAD_BYTES: 10485760
