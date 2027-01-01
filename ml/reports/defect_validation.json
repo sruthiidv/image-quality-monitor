@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "model_version": "defect-visa-resnet18-1",
+    "feature_version": "resnet18-patches-v1",
+    "image_threshold": 0.9997856699048022,
+    "weights_file": "resnet18-f37072fd.pth",
+    "weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "weights_source": "torchvision ResNet18_Weights.IMAGENET1K_V1 (official PyTorch weights)",
+    "source_dataset": "VisA",
+    "categories": [
+      "candle",
+      "capsules",
+      "cashew",
+      "chewinggum",
+      "fryum",
+      "macaroni1",
+      "macaroni2",
+      "pcb1",
+      "pcb2",
+      "pcb3",
+      "pcb4",
+      "pipe_fryum"
+    ],
+    "seed": 20261230,
+    "split_manifest_sha256": "a1a9e6559390a3d0514e86bd730ce32bafaef90b4e7a24d9f1aac09896ccc53e",
+    "train_images": 6493,
+    "validation_images": 2165,
+    "balanced_patches_per_class": 1746,
+    "positive_mask_pixels_min": 1,
+    "training_utc": "2026-12-31T13:46:47.168320+00:00",
+    "limitation": "Defect detection learned from VisA's 12 object types and may be unreliable elsewhere."
+  },
+  "validation": {
+    "precision": 0.4146341463414634,
+    "recall": 0.3541666666666667,
+    "f1": 0.38202247191011235,
+    "positive_images": 240,
+    "negative_images": 1925
+  }
+}

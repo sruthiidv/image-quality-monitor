@@ -1,0 +1,1779 @@
+{
+  "metadata": {
+    "recipe_version": "div2k-expanded-full-photo-v1",
+    "image_scope": "full_photo_native_resolution",
+    "split_manifest_sha256": "ce505b56ce87916e6582e559c68ee5593eac618fddd38f3993765bc4837de6d0",
+    "version_manifest_sha256": "d8c1a3843a0e99125a908d3cf2871778021fb9fcaab009450bc3f1c6019a956c",
+    "model_version": "quality-rf-expanded-full-photo-1",
+    "feature_version": "quality-patches-v1",
+    "feature_names": [
+      "luma_mean",
+      "luma_std",
+      "luma_p05",
+      "luma_p50",
+      "luma_p95",
+      "dark_fraction",
+      "bright_fraction",
+      "laplacian_variance",
+      "gradient_mean",
+      "edge_fraction",
+      "highpass_mad",
+      "local_variance",
+      "contrast",
+      "saturation_mean",
+      "entropy",
+      "global_luma_mean",
+      "global_dark_fraction",
+      "global_bright_fraction",
+      "width_log",
+      "height_log",
+      "aspect_ratio"
+    ],
+    "outputs": [
+      "blur",
+      "noise",
+      "underexposure",
+      "overexposure",
+      "severe_degradation"
+    ],
+    "thresholds": [
+      0.725,
+      0.7999999999999999,
+      0.475,
+      0.5499999999999999,
+      0.825
+    ],
+    "weights": [
+      20,
+      20,
+      15,
+      15,
+      30
+    ],
+    "acceptable_boundary": 70,
+    "seed": 20261230,
+    "train_originals": 700,
+    "training_patches": 192584,
+    "validation_originals": 100,
+    "synthetic_training": true
+  },
+  "validation_metrics": {
+    "blur": {
+      "threshold": 0.725,
+      "tn": 562,
+      "fp": 38,
+      "fn": 32,
+      "tp": 168,
+      "clean_false_positives": 7,
+      "precision": 0.8155339805825242,
+      "recall": 0.84,
+      "f1": 0.8275862068965517,
+      "by_family_and_strength": {
+        "gaussian": {
+          "mild": {
+            "detected": 14,
+            "missed": 0
+          },
+          "medium": {
+            "detected": 14,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 11,
+            "missed": 1
+          }
+        },
+        "motion": {
+          "mild": {
+            "detected": 4,
+            "missed": 10
+          },
+          "medium": {
+            "detected": 8,
+            "missed": 6
+          },
+          "severe": {
+            "detected": 10,
+            "missed": 2
+          }
+        },
+        "defocus": {
+          "mild": {
+            "detected": 13,
+            "missed": 1
+          },
+          "medium": {
+            "detected": 12,
+            "missed": 2
+          },
+          "severe": {
+            "detected": 12,
+            "missed": 0
+          }
+        },
+        "regional": {
+          "mild": {
+            "detected": 14,
+            "missed": 0
+          },
+          "medium": {
+            "detected": 13,
+            "missed": 1
+          },
+          "severe": {
+            "detected": 12,
+            "missed": 0
+          }
+        },
+        "camera_shake": {
+          "mild": {
+            "detected": 10,
+            "missed": 4
+          },
+          "medium": {
+            "detected": 11,
+            "missed": 3
+          },
+          "severe": {
+            "detected": 10,
+            "missed": 2
+          }
+        }
+      },
+      "errors": [
+        {
+          "original_id": "0044",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8440194769046752
+        },
+        {
+          "original_id": "0048",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8728703505802066
+        },
+        {
+          "original_id": "0073",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "camera_shake",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5963745220851431
+        },
+        {
+          "original_id": "0086",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.22018822669335883
+        },
+        {
+          "original_id": "0086",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "medium"
+            },
+            {
+              "issue": "noise",
+              "family": "salt_and_pepper",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.45856384759672947
+        },
+        {
+          "original_id": "0132",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "camera_shake",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5737567902126072
+        },
+        {
+          "original_id": "0152",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8492833341340639
+        },
+        {
+          "original_id": "0152",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9871961611426389
+        },
+        {
+          "original_id": "0152",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "compression_and_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8825389313417649
+        },
+        {
+          "original_id": "0155",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "salt_and_pepper",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8038196029552422
+        },
+        {
+          "original_id": "0174",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.7898023566737226
+        },
+        {
+          "original_id": "0174",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "severe"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.91062728772097
+        },
+        {
+          "original_id": "0186",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.043108697028339006
+        },
+        {
+          "original_id": "0186",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "mild"
+            },
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.23313148746703594
+        },
+        {
+          "original_id": "0225",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8335500366777457
+        },
+        {
+          "original_id": "0225",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "heavy_jpeg",
+              "level": "mild"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8521470481798421
+        },
+        {
+          "original_id": "0234",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "medium"
+            },
+            {
+              "issue": "noise",
+              "family": "salt_and_pepper",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6371050121316175
+        },
+        {
+          "original_id": "0235",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8960529969022264
+        },
+        {
+          "original_id": "0239",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "regional",
+              "level": "medium"
+            },
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.3470176572709545
+        },
+        {
+          "original_id": "0271",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "gaussian",
+              "level": "severe"
+            },
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6734768810092269
+        }
+      ]
+    },
+    "noise": {
+      "threshold": 0.7999999999999999,
+      "tn": 592,
+      "fp": 8,
+      "fn": 9,
+      "tp": 191,
+      "clean_false_positives": 4,
+      "precision": 0.9597989949748744,
+      "recall": 0.955,
+      "f1": 0.9573934837092731,
+      "by_family_and_strength": {
+        "salt_and_pepper": {
+          "mild": {
+            "detected": 24,
+            "missed": 0
+          },
+          "medium": {
+            "detected": 22,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 21,
+            "missed": 1
+          }
+        },
+        "sensor_color": {
+          "mild": {
+            "detected": 16,
+            "missed": 6
+          },
+          "medium": {
+            "detected": 22,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 22,
+            "missed": 0
+          }
+        },
+        "gaussian": {
+          "medium": {
+            "detected": 22,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 22,
+            "missed": 0
+          },
+          "mild": {
+            "detected": 20,
+            "missed": 2
+          }
+        }
+      },
+      "errors": [
+        {
+          "original_id": "0044",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7953941568880245
+        },
+        {
+          "original_id": "0086",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "salt_and_pepper",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6695601257106838
+        },
+        {
+          "original_id": "0104",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7355771769279668
+        },
+        {
+          "original_id": "0348",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.800027176532939
+        },
+        {
+          "original_id": "0348",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8113163464545229
+        },
+        {
+          "original_id": "0366",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7356117096323765
+        },
+        {
+          "original_id": "0366",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "defocus",
+              "level": "medium"
+            },
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7081712378865826
+        },
+        {
+          "original_id": "0464",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "gaussian",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7351198800358469
+        },
+        {
+          "original_id": "0500",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.910227593598566
+        },
+        {
+          "original_id": "0538",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6611373644092793
+        },
+        {
+          "original_id": "0633",
+          "variant": "noise",
+          "damage": [
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.600738670663497
+        },
+        {
+          "original_id": "0633",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "camera_shake",
+              "level": "mild"
+            },
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.58606641891271
+        },
+        {
+          "original_id": "0787",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.872231197550728
+        },
+        {
+          "original_id": "0829",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9638960283856136
+        },
+        {
+          "original_id": "0829",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "mild"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9583104053655844
+        },
+        {
+          "original_id": "0829",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "darkening",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9035777357728807
+        },
+        {
+          "original_id": "0829",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "highlight_clipping",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9727967104910378
+        }
+      ]
+    },
+    "underexposure": {
+      "threshold": 0.475,
+      "tn": 643,
+      "fp": 7,
+      "fn": 27,
+      "tp": 123,
+      "clean_false_positives": 2,
+      "precision": 0.9461538461538461,
+      "recall": 0.82,
+      "f1": 0.8785714285714286,
+      "by_family_and_strength": {
+        "color_preserving_low_light": {
+          "mild": {
+            "detected": 18,
+            "missed": 0
+          },
+          "medium": {
+            "detected": 16,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 17,
+            "missed": 0
+          }
+        },
+        "darkening": {
+          "medium": {
+            "detected": 16,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 17,
+            "missed": 0
+          },
+          "mild": {
+            "detected": 13,
+            "missed": 3
+          }
+        },
+        "uneven_shadows": {
+          "medium": {
+            "detected": 9,
+            "missed": 8
+          },
+          "severe": {
+            "detected": 14,
+            "missed": 2
+          },
+          "mild": {
+            "detected": 3,
+            "missed": 14
+          }
+        }
+      },
+      "errors": [
+        {
+          "original_id": "0104",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.3754496236390155
+        },
+        {
+          "original_id": "0186",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "darkening",
+              "level": "mild"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "heavy_jpeg",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.32220102948479196
+        },
+        {
+          "original_id": "0194",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.239140859023005
+        },
+        {
+          "original_id": "0225",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.43790805429263185
+        },
+        {
+          "original_id": "0225",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "medium"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "heavy_jpeg",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.3883628943010738
+        },
+        {
+          "original_id": "0274",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.3519638687931815
+        },
+        {
+          "original_id": "0274",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.3025306582914334
+        },
+        {
+          "original_id": "0338",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.22508280196905853
+        },
+        {
+          "original_id": "0362",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.13318666561815426
+        },
+        {
+          "original_id": "0448",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "darkening",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.25923131857962
+        },
+        {
+          "original_id": "0464",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.2847553650321385
+        },
+        {
+          "original_id": "0464",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "heavy_jpeg",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.19906507416046088
+        },
+        {
+          "original_id": "0504",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.4727240647425415
+        },
+        {
+          "original_id": "0531",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.15374525062356778
+        },
+        {
+          "original_id": "0568",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "medium"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "heavy_jpeg",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.24318213903805996
+        },
+        {
+          "original_id": "0618",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.5679102129404973
+        },
+        {
+          "original_id": "0618",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.5604656836235536
+        },
+        {
+          "original_id": "0633",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "camera_shake",
+              "level": "mild"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.546416586343553
+        },
+        {
+          "original_id": "0633",
+          "variant": "mixed_blur_noise",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "camera_shake",
+              "level": "mild"
+            },
+            {
+              "issue": "noise",
+              "family": "sensor_color",
+              "level": "mild"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.5633775468961948
+        },
+        {
+          "original_id": "0698",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.25956038677950394
+        }
+      ]
+    },
+    "overexposure": {
+      "threshold": 0.5499999999999999,
+      "tn": 636,
+      "fp": 14,
+      "fn": 21,
+      "tp": 129,
+      "clean_false_positives": 5,
+      "precision": 0.9020979020979021,
+      "recall": 0.86,
+      "f1": 0.8805460750853242,
+      "by_family_and_strength": {
+        "brightening": {
+          "medium": {
+            "detected": 18,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 17,
+            "missed": 0
+          },
+          "mild": {
+            "detected": 12,
+            "missed": 4
+          }
+        },
+        "highlight_clipping": {
+          "medium": {
+            "detected": 14,
+            "missed": 3
+          },
+          "severe": {
+            "detected": 15,
+            "missed": 1
+          },
+          "mild": {
+            "detected": 13,
+            "missed": 4
+          }
+        },
+        "uneven_bright_regions": {
+          "medium": {
+            "detected": 13,
+            "missed": 3
+          },
+          "severe": {
+            "detected": 16,
+            "missed": 1
+          },
+          "mild": {
+            "detected": 11,
+            "missed": 5
+          }
+        }
+      },
+      "errors": [
+        {
+          "original_id": "0048",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.02544486610606807
+        },
+        {
+          "original_id": "0086",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8710941917447593
+        },
+        {
+          "original_id": "0086",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8084270074261605
+        },
+        {
+          "original_id": "0086",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "severe"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9296670043435715
+        },
+        {
+          "original_id": "0104",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.4190142549625219
+        },
+        {
+          "original_id": "0141",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "highlight_clipping",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.38087638146870506
+        },
+        {
+          "original_id": "0152",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.46782877731366695
+        },
+        {
+          "original_id": "0152",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "medium"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "compression_and_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5385060686686378
+        },
+        {
+          "original_id": "0184",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "compression_and_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.6271704874370743
+        },
+        {
+          "original_id": "0186",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "highlight_clipping",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.0896823500725538
+        },
+        {
+          "original_id": "0252",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "brightening",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.47510015998648714
+        },
+        {
+          "original_id": "0271",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.6998104503715251
+        },
+        {
+          "original_id": "0271",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "missing_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.695489684043504
+        },
+        {
+          "original_id": "0330",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "highlight_clipping",
+              "level": "severe"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "compression_and_blocks",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.3510393816450939
+        },
+        {
+          "original_id": "0338",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.45755519861936816
+        },
+        {
+          "original_id": "0348",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "highlight_clipping",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.30727258282248743
+        },
+        {
+          "original_id": "0413",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.736339871136707
+        },
+        {
+          "original_id": "0413",
+          "variant": "blur",
+          "damage": [
+            {
+              "issue": "blur",
+              "family": "motion",
+              "level": "severe"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.7444915630066349
+        },
+        {
+          "original_id": "0413",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "missing_blocks",
+              "level": "severe"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.7385320906242286
+        },
+        {
+          "original_id": "0448",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.6133934107477158
+        }
+      ]
+    },
+    "severe_degradation": {
+      "threshold": 0.825,
+      "tn": 585,
+      "fp": 15,
+      "fn": 60,
+      "tp": 140,
+      "clean_false_positives": 7,
+      "precision": 0.9032258064516129,
+      "recall": 0.7,
+      "f1": 0.7887323943661971,
+      "by_family_and_strength": {
+        "heavy_jpeg": {
+          "medium": {
+            "detected": 17,
+            "missed": 1
+          },
+          "severe": {
+            "detected": 15,
+            "missed": 1
+          },
+          "mild": {
+            "detected": 12,
+            "missed": 4
+          }
+        },
+        "missing_blocks": {
+          "medium": {
+            "detected": 17,
+            "missed": 1
+          },
+          "severe": {
+            "detected": 16,
+            "missed": 0
+          },
+          "mild": {
+            "detected": 16,
+            "missed": 0
+          }
+        },
+        "scrambled_blocks": {
+          "medium": {
+            "detected": 0,
+            "missed": 18
+          },
+          "severe": {
+            "detected": 2,
+            "missed": 14
+          },
+          "mild": {
+            "detected": 0,
+            "missed": 16
+          }
+        },
+        "compression_and_blocks": {
+          "medium": {
+            "detected": 18,
+            "missed": 0
+          },
+          "severe": {
+            "detected": 16,
+            "missed": 0
+          },
+          "mild": {
+            "detected": 11,
+            "missed": 5
+          }
+        }
+      },
+      "errors": [
+        {
+          "original_id": "0044",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "missing_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.8093983996881728
+        },
+        {
+          "original_id": "0048",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.52584985638785
+        },
+        {
+          "original_id": "0048",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "medium"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5543595602510565
+        },
+        {
+          "original_id": "0086",
+          "variant": "underexposure",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "color_preserving_low_light",
+              "level": "severe"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.9621017706550399
+        },
+        {
+          "original_id": "0086",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7814884856473941
+        },
+        {
+          "original_id": "0141",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.48653835295418557
+        },
+        {
+          "original_id": "0141",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "darkening",
+              "level": "medium"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.36079151466380305
+        },
+        {
+          "original_id": "0152",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "compression_and_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6242266577837555
+        },
+        {
+          "original_id": "0152",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "medium"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "compression_and_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5020269640966406
+        },
+        {
+          "original_id": "0174",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5324676746529593
+        },
+        {
+          "original_id": "0174",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "severe"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6165763546026485
+        },
+        {
+          "original_id": "0186",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "heavy_jpeg",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.7485681171039884
+        },
+        {
+          "original_id": "0208",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.6893230075013211
+        },
+        {
+          "original_id": "0208",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "color_preserving_low_light",
+              "level": "mild"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "severe"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5588829373118707
+        },
+        {
+          "original_id": "0235",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.2909976540753696
+        },
+        {
+          "original_id": "0235",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "darkening",
+              "level": "severe"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "mild"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.35142189276810526
+        },
+        {
+          "original_id": "0239",
+          "variant": "clean",
+          "damage": [],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8418291695445034
+        },
+        {
+          "original_id": "0239",
+          "variant": "overexposure",
+          "damage": [
+            {
+              "issue": "overexposure",
+              "family": "uneven_bright_regions",
+              "level": "severe"
+            }
+          ],
+          "expected": 0,
+          "detected": true,
+          "score": 0.8788077298984546
+        },
+        {
+          "original_id": "0274",
+          "variant": "severe_degradation",
+          "damage": [
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5377847730943637
+        },
+        {
+          "original_id": "0274",
+          "variant": "mixed_exposure_degradation",
+          "damage": [
+            {
+              "issue": "underexposure",
+              "family": "uneven_shadows",
+              "level": "mild"
+            },
+            {
+              "issue": "severe_degradation",
+              "family": "scrambled_blocks",
+              "level": "medium"
+            }
+          ],
+          "expected": 1,
+          "detected": false,
+          "score": 0.5244029528524337
+        }
+      ]
+    }
+  }
+}
